@@ -1,5 +1,7 @@
 #version 310 es
 
+precision highp float;
+
 #extension GL_GOOGLE_include_directive : enable
 
 #include "constants.h"
@@ -18,6 +20,10 @@ void main()
     highp vec4 color       = subpassLoad(in_color).rgba;
     
     // texture(color_grading_lut_texture_sampler, uv)
+    vec2 uv = vec2(0.0);
+    uv.y = (floor(color.b * (_COLORS - 1.0)) + 0.5) / _COLORS;
+    uv.x = (color.r * (_COLORS - 1.0) + 0.5 + (floor(color.g * (_COLORS - 1.0)) * _COLORS)) / (_COLORS * _COLORS);
 
-    out_color = color;
+    highp vec4 lut_color = texture(color_grading_lut_texture_sampler, uv);
+    out_color = lut_color;
 }
